@@ -1,34 +1,45 @@
 package com.macrivo.app.data.mapper
 
+import com.macrivo.app.data.remote.dto.fatsecret.detail.ServingDto
 import com.macrivo.app.data.remote.dto.fatsecret.search.FoodItemDto
 import com.macrivo.app.domain.model.FoodItem
 import com.macrivo.app.domain.model.MacroSummary
 
-fun FoodItemDto.toDomain(): FoodItem = FoodItem(
-    id = foodId,
-    name = foodName,
-    brand = brandName,
-    foodType = foodType,
-    macroSummary = parseDescriptionToMacros(foodDescription)
-        ?: MacroSummary(servingLabel = "", calories = 0f, fat = 0f, carbs = 0f, protein = 0f)
-)
-
-private fun parseDescriptionToMacros(description: String?): MacroSummary? {
-    if (description.isNullOrBlank()) return null
-
-    val regex = Regex(
-        """Per\s+([\d.]+\s*[a-zA-Z]+(?:\s+[a-zA-Z]+)?)\s*-\s*Calories:\s*([\d.]+)kcal\s*\|\s*Fat:\s*([\d.]+)g\s*\|\s*Carbs:\s*([\d.]+)g\s*\|\s*Protein:\s*([\d.]+)g""",
-        RegexOption.IGNORE_CASE
-    )
-
-    val match = regex.find(description) ?: return null
-    val (label, calories, fat, carbs, protein) = match.destructured
-
-    return MacroSummary(
-        servingLabel = label.trim(),
-        calories = calories.toFloatOrNull() ?: 0f,
-        fat = fat.toFloatOrNull() ?: 0f,
-        carbs = carbs.toFloatOrNull() ?: 0f,
-        protein = protein.toFloatOrNull() ?: 0f
+fun FoodItemDto.toDomain(): FoodItem {
+    val serving = servings?.serving.orEmpty().pickDisplayServing()
+    return FoodItem(
+        id = foodId,
+        name = foodName,
+        brand = brandName,
+        foodType = foodType ?: "Generic",
+        macroSummary = serving?.toMacroSummary()
+            ?: MacroSummary(servingLabel = "", calories = 0f, fat = 0f, carbs = 0f, protein = 0f)
     )
 }
+
+private fun ServingDto.toMacroSummary() = MacroSummary(
+    servingLabel = servingDescription.trim(),
+    calories = calories ?: 0f,
+    fat = fat ?: 0f,
+    carbs = carbohydrate ?: 0f,
+    protein = protein ?: 0f,
+)
+
+private fun List<ServingDto>.pickDisplayServing(): ServingDto? {
+    if (isEmpty()) return null
+
+    firstOrNull { it.isDefault == "1" }?.let { return it }
+
+    val real = filter { it.servingId != "0" }
+    real.firstOrNull { !it.isMetricOnly() }?.let { return it }
+
+    return real.firstOrNull() ?: first()
+}
+
+private fun ServingDto.isMetricOnly(): Boolean {
+    val unit = measurementDescription?.trim()?.lowercase()
+    val description = servingDescription.trim().lowercase()
+    return unit in METRIC_UNITS || description.startsWith("100 g") || description.startsWith("100 ml")
+}
+
+private val METRIC_UNITS = setOf("g", "gram", "grams", "ml", "oz", "ounce", "ounces", "kg", "lb")

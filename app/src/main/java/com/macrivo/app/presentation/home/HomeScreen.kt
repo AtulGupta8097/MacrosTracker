@@ -171,7 +171,7 @@ private fun HomeContent(
     onLogFoodClick: () -> Unit,
     onFoodLogClick: (String) -> Unit,
     onFoodLogDelete: (String) -> Unit = {},
-    onEditTarget: (String) -> Unit = {}, // CHANGED
+    onEditTarget: (String) -> Unit = {},
     onDateSelected: (Long) -> Unit,
     onPreviousWeek: () -> Unit,
     onNextWeek: () -> Unit,
@@ -214,6 +214,13 @@ private fun HomeContent(
                     )
                 }
 
+
+                if (!state.isLoading) {
+                    item(key = "bannerAd") {
+                        BannerAd(modifier = Modifier.fillMaxWidth())
+                    }
+                }
+
                 item(key = "nutrition") {
                     LoadingContent(
                         isLoading = state.isLoading,
@@ -227,12 +234,6 @@ private fun HomeContent(
                             onLogFoodClick = onLogFoodClick,
                             onEditTarget = onEditTarget,
                         )
-                    }
-                }
-
-                if (!state.isLoading) {
-                    item(key = "bannerAd") {
-                        BannerAd(modifier = Modifier.fillMaxWidth())
                     }
                 }
 

@@ -21,7 +21,7 @@ data class ServingsContainerDto(
             val servings = when {
                 servingElement.isJsonArray -> {
                     servingElement.asJsonArray.map {
-                        context.deserialize<ServingDto>(it, ServingDto::class.java)
+                        context.deserialize(it, ServingDto::class.java)
                     }
                 }
 

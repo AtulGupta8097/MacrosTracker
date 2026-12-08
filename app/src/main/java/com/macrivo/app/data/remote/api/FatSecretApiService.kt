@@ -9,12 +9,12 @@ import retrofit2.http.Query
 
 interface FatSecretApiService {
 
-    @GET("rest/server.api")
-    suspend fun searchFoods(
+    @GET("rest/foods/search/v6")
+    suspend fun searchFoodsV6(
         @Query("search_expression") searchExpression: String,
-        @Query("method") method: String = "foods.search",
         @Query("page_number") pageNumber: Int = 0,
         @Query("max_results") maxResults: Int = 50,
+        @Query("flag_default_serving") flagDefaultServing: Boolean = true,
         @Query("format") format: String = "json"
     ): Response<FoodSearchResponseDto>
 

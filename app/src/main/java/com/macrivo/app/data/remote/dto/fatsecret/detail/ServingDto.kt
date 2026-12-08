@@ -53,4 +53,6 @@ data class ServingDto(
     val calcium: Float?,
     @SerializedName("iron")
     val iron: Float?,
+    @SerializedName("is_default")
+    val isDefault: String? = null,
 )

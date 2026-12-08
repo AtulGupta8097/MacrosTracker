@@ -46,7 +46,7 @@ fun ProgressScreen(
                 ProgressHeader(modifier = Modifier.fillMaxWidth())
             }
 
-            item(key = "bannerAd") {
+            item(key = "bannerAd1") {
                 BannerAd(modifier = Modifier.fillMaxWidth())
             }
 
@@ -75,7 +75,7 @@ fun ProgressScreen(
                 )
             }
 
-            item(key = "bannerAd") {
+            item(key = "bannerAd2") {
                 BannerAd(modifier = Modifier.fillMaxWidth())
             }
 

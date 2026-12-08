@@ -1,6 +1,17 @@
 package com.macrivo.app.presentation.foodbrowse.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.macrivo.app.presentation.ui.theme.CarbsColor
+import com.macrivo.app.presentation.ui.theme.FatColor
+import com.macrivo.app.presentation.ui.theme.ProteinColor
+import java.util.Locale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,7 +65,6 @@ fun FoodCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
             ) {
-                // Food name + optional brand
                 Text(
                     text = food.name,
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -70,36 +80,37 @@ fun FoodCard(
                     )
                 }
 
-                if (macros != null) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.LocalFireDepartment,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                if (macros.servingLabel.isNotBlank()) {
+                    Text(
+                        text = macros.servingLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            text = "${macros.calories.roundToInt()} cal",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "${macros.calories.roundToInt()} cal",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold,
                         )
-                        Text(
-                            text = "·",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                        Text(
-                            text = "per ${macros.servingLabel}",
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                    }
+                    )
+                    MacroDot(label = "P", value = macros.protein, color = ProteinColor)
+                    MacroDot(label = "C", value = macros.carbs, color = CarbsColor)
+                    MacroDot(label = "F", value = macros.fat, color = FatColor)
                 }
             }
 
@@ -111,6 +122,30 @@ fun FoodCard(
         }
     }
 }
+
+@Composable
+private fun MacroDot(label: String, value: Float, color: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Text(
+            text = "$label ${formatGrams(value)}g",
+            style = MaterialTheme.typography.bodySmall.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
+    }
+}
+
+private fun formatGrams(value: Float): String =
+    if (value < 10f) String.format(Locale.US, "%.1f", value) else value.roundToInt().toString()
 
 @Preview
 @Composable
