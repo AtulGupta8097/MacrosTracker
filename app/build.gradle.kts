@@ -14,14 +14,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
 val localProperties = Properties()
 localProperties.load(rootProject.file("local.properties").inputStream())
 android {
-    namespace = "com.macrivo.app"
+    namespace = "app.macrivo.nutrition"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.macrivo.app"
+        applicationId = "app.macrivo.nutrition"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

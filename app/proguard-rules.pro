@@ -27,14 +27,14 @@
 # 1a. FatSecret API DTOs (Retrofit -> Gson). Gson maps JSON keys to FIELD NAMES (or @SerializedName).
 # Obfuscated field names would silently turn every response into nulls/zeros. Fields and the
 # constructors Gson/Unsafe fall back to are kept; the class names themselves may still be renamed.
--keepclassmembers class com.macrivo.app.data.remote.dto.fatsecret.** {
+-keepclassmembers class app.macrivo.nutrition.data.remote.dto.fatsecret.** {
     <init>(...);
     <fields>;
 }
 
 # 1b. ServingsContainerDto uses @JsonAdapter(ServingsContainerDto.Deserializer::class). Gson creates
 # the adapter with reflection (no-arg constructor), so R8 would otherwise see it as unused.
--keep class com.macrivo.app.data.remote.dto.fatsecret.detail.ServingsContainerDto$Deserializer {
+-keep class app.macrivo.nutrition.data.remote.dto.fatsecret.detail.ServingsContainerDto$Deserializer {
     <init>();
 }
 
@@ -45,9 +45,9 @@
 #   - ServingEntity  (ServingConverter, inside FoodDetailEntity)
 # If these were renamed, JSON saved by an older build could not be read back (data loss for existing
 # users on update) and JSON from release/debug builds would differ. Field names MUST stay stable.
--keepclassmembers class com.macrivo.app.domain.model.MealIngredient { <init>(...); <fields>; }
--keepclassmembers class com.macrivo.app.domain.model.NutritionInfo  { <init>(...); <fields>; }
--keepclassmembers class com.macrivo.app.data.local.entity.ServingEntity { <init>(...); <fields>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.MealIngredient { <init>(...); <fields>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.NutritionInfo  { <init>(...); <fields>; }
+-keepclassmembers class app.macrivo.nutrition.data.local.entity.ServingEntity { <init>(...); <fields>; }
 
 # 1d. Anonymous TypeToken subclasses (object : TypeToken<List<MealIngredient>>() {}) - R8 full mode
 # would otherwise strip/rename the generic superclass signature Gson reads. (Newer Gson versions ship
@@ -68,15 +68,15 @@
 # write/read different field names than the documents already stored in users' Firestore.
 # Includes the nested domain types used inside the DTOs (NutritionTargets, NutritionProgress,
 # NutritionInfo, MealIngredient).
--keepclassmembers class com.macrivo.app.data.remote.dto.firebase.** {
+-keepclassmembers class app.macrivo.nutrition.data.remote.dto.firebase.** {
     <init>(...);
     <fields>;
     <methods>;
 }
--keepclassmembers class com.macrivo.app.domain.model.NutritionTargets  { <init>(...); <fields>; <methods>; }
--keepclassmembers class com.macrivo.app.domain.model.NutritionProgress { <init>(...); <fields>; <methods>; }
--keepclassmembers class com.macrivo.app.domain.model.NutritionInfo     { <init>(...); <fields>; <methods>; }
--keepclassmembers class com.macrivo.app.domain.model.MealIngredient    { <init>(...); <fields>; <methods>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.NutritionTargets  { <init>(...); <fields>; <methods>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.NutritionProgress { <init>(...); <fields>; <methods>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.NutritionInfo     { <init>(...); <fields>; <methods>; }
+-keepclassmembers class app.macrivo.nutrition.domain.model.MealIngredient    { <init>(...); <fields>; <methods>; }
 
 # =====================================================================================================
 # 3. RETROFIT
@@ -96,9 +96,9 @@
 # recreates it after process death. The route classes must keep their names and the generated
 # serializer members. (kotlinx.serialization's own consumer rules cover $serializer/Companion for
 # normal classes; these routes are objects + a sealed interface, so they are kept explicitly.)
--keepnames class com.macrivo.app.core.navigation.Routes
--keepnames class com.macrivo.app.core.navigation.Routes$*
--keepclassmembers class com.macrivo.app.core.navigation.Routes$* {
+-keepnames class app.macrivo.nutrition.core.navigation.Routes
+-keepnames class app.macrivo.nutrition.core.navigation.Routes$*
+-keepclassmembers class app.macrivo.nutrition.core.navigation.Routes$* {
     public static ** INSTANCE;
     public static ** Companion;
     public static ** serializer(...);
