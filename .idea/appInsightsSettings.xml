@@ -9,8 +9,8 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="com.macrivo.app" />
-                  <option name="mobileSdkAppId" value="1:976870746858:android:d67b52ec5f5a6a8a240593" />
+                  <option name="appId" value="app.macrivo.nutrition" />
+                  <option name="mobileSdkAppId" value="1:976870746858:android:317dbf7cba55d782240593" />
                   <option name="projectId" value="fitness-4a673" />
                   <option name="projectNumber" value="976870746858" />
                 </ConnectionSetting>

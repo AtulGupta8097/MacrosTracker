@@ -16,7 +16,7 @@
         </item>
 
         <item name="windowSplashScreenAnimatedIcon">
-            @drawable/splash_logo
+            @drawable/logo
         </item>
 
         <item name="windowSplashScreenIconBackgroundColor">
