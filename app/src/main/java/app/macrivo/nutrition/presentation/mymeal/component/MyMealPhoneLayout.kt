@@ -33,7 +33,7 @@ fun MyMealPhoneLayout(
     onDelete : () -> Unit,
     onSave: () -> Unit,
     onFoodLogClicked: (MyMeal) -> Unit,
-    onLoadMoreFoods: () -> Unit = {}, // CHANGED
+    onLoadMoreFoods: () -> Unit = {}, 
 ) {
     val isOnList = state.destination is MyMealDestination.MyMealList
     val isEditMode = state.destination is MyMealDestination.Edit
@@ -85,7 +85,7 @@ fun MyMealPhoneLayout(
                     foods = state.sheetFoods,
                     isLoading = state.isFoodListLoading,
                     errorMessage = state.sheetErrorMessage,
-                    isLoadingMore = state.isFoodListLoadingMore, // CHANGED
+                    isLoadingMore = state.isFoodListLoadingMore,
                     canLoadMore = state.canLoadMoreFoods,
                     loadMoreError = state.sheetLoadMoreError,
                     onLoadMore = onLoadMoreFoods,

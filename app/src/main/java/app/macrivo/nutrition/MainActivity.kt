@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.macrivo.nutrition.core.ads.ConsentManager
 import app.macrivo.nutrition.core.navigation.Routes
 import app.macrivo.nutrition.domain.model.ThemeMode
 import app.macrivo.nutrition.presentation.forgetpassword.ForgotPasswordScreen
@@ -42,6 +43,8 @@ class  MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { splashViewModel.startDestination.value == null }
         splashScreen.setBrandExitAnimation()
         enableEdgeToEdge()
+        // ask for ad consent (UMP) and only then start the ads SDK
+        ConsentManager.gatherConsentAndInitAds(this)
 
 
         setContent {
@@ -57,7 +60,7 @@ class  MainActivity : ComponentActivity() {
             }
             ResponsiveAppTheme(darkTheme = darkTheme) {
 
-                // CHANGED: nothing is drawn until the destination is known (the system splash covers it)
+                // nothing is drawn until the destination is known (the system splash covers it)
                 val startDestination by splashViewModel.startDestination.collectAsStateWithLifecycle()
                 val start = startDestination ?: return@ResponsiveAppTheme
 

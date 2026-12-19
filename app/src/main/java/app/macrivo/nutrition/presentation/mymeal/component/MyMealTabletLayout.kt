@@ -46,7 +46,7 @@ fun MyMealTabletLayout(
     onSave            : () -> Unit,
     onDelete          : () -> Unit,
     onFoodLogClicked: (MyMeal) -> Unit,
-    onLoadMoreFoods: () -> Unit = {}, // CHANGED
+    onLoadMoreFoods: () -> Unit = {},
 ) {
     val sheetState   = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val selectedId   = state.editingMeal?.id
@@ -95,7 +95,7 @@ fun MyMealTabletLayout(
                     onIngredientRemove = onIngredientRemove,
                     onSave = onSave,
                     onDelete = onDelete,
-                    onBack = {} // No back button on tablet
+                    onBack = {}
                 )
             }
         }
@@ -108,7 +108,7 @@ fun MyMealTabletLayout(
             foods        = state.sheetFoods,
             isLoading    = state.isFoodListLoading,
             errorMessage = state.sheetErrorMessage,
-            isLoadingMore = state.isFoodListLoadingMore, // CHANGED
+            isLoadingMore = state.isFoodListLoadingMore, 
             canLoadMore  = state.canLoadMoreFoods,
             loadMoreError = state.sheetLoadMoreError,
             onLoadMore   = onLoadMoreFoods,

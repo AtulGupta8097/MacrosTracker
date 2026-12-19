@@ -40,7 +40,7 @@ fun MyMealScreen(
         onBack = viewModel::onBack,
         hideToast = viewModel::hideToast,
         onFoodLogClicked = viewModel::onFoodLogClicked,
-        onLoadMoreFoods = viewModel::loadMoreFoods, // CHANGED
+        onLoadMoreFoods = viewModel::loadMoreFoods, 
     )
 }
 
@@ -61,7 +61,7 @@ fun MyMealContent(
     onBack: () -> Unit,
     hideToast: () -> Unit,
     onFoodLogClicked: (MyMeal) -> Unit,
-    onLoadMoreFoods: () -> Unit = {}, // CHANGED
+    onLoadMoreFoods: () -> Unit = {},
 ) {
     val totalMacros = state.ingredient.totalMacros()
     val deviceConfiguration = MaterialTheme.deviceConfiguration
@@ -86,7 +86,7 @@ fun MyMealContent(
                     onDelete = onDelete,
                     onBack = onBack,
                     onFoodLogClicked = onFoodLogClicked,
-                    onLoadMoreFoods = onLoadMoreFoods, // CHANGED
+                    onLoadMoreFoods = onLoadMoreFoods, 
                 )
             }
             DeviceConfiguration.TABLET,
@@ -105,7 +105,7 @@ fun MyMealContent(
                     onSave = onSave,
                     onDelete = onDelete,
                     onFoodLogClicked = onFoodLogClicked,
-                    onLoadMoreFoods = onLoadMoreFoods, // CHANGED
+                    onLoadMoreFoods = onLoadMoreFoods,
                 )
             }
 

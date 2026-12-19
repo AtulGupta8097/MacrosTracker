@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val FOOD_PAGE_SIZE = 20
 private const val SEARCH_DEBOUNCE_MS = 300L
@@ -53,11 +54,7 @@ class MyMealViewModel @Inject constructor(
     private var originalMealName: String = ""
     private var originalIngredients: Map<String, MealIngredient> = emptyMap()
 
-    // CHANGED: the Add Food search is one state-driven pipeline (like Food Browse) instead of a new
-    // coroutine per call, so an older search can never overwrite a newer one.
-    //  - sheetQuery:  null = sheet closed (no search), otherwise the trimmed query ("" = discovery feed)
-    //  - pageLimit:   how many results the list wants so far; grows by a page per loadMoreFoods()
-    //  - retryTick:   re-runs the current search for "Retry"
+
     private val sheetQuery = MutableStateFlow<String?>(null)
     private val pageLimit = MutableStateFlow(FOOD_PAGE_SIZE)
     private val retryTick = MutableStateFlow(0)
@@ -103,7 +100,7 @@ class MyMealViewModel @Inject constructor(
                 } else {
                     flow {
                         // debounce typing only; loading the next page must not wait
-                        if (query.isNotBlank()) delay(SEARCH_DEBOUNCE_MS)
+                        if (query.isNotBlank()) delay(SEARCH_DEBOUNCE_MS.milliseconds)
                         emitAll(
                             combine(pageLimit, retryTick) { limit, _ -> limit }
                                 .flatMapLatest { limit ->
@@ -158,7 +155,7 @@ class MyMealViewModel @Inject constructor(
         }
     }
 
-    // CHANGED: called by the sheet when the user scrolls near the end (or taps Retry on the footer).
+    // called by the sheet when the user scrolls near the end (or taps Retry on the footer).
     fun loadMoreFoods() {
         val current = _state.value
         if (current.isFoodListLoading || current.isFoodListLoadingMore) return
@@ -305,7 +302,7 @@ class MyMealViewModel @Inject constructor(
             it.copy(
                 showCreateSheet = true,
                 sheetSearchQuery = it.sheetSearchQuery,
-                // CHANGED: a freshly opened sheet starts on the first page
+                // a freshly opened sheet starts on the first page
                 canLoadMoreFoods = false,
                 isFoodListLoadingMore = false,
                 sheetLoadMoreError = null,
@@ -323,7 +320,7 @@ class MyMealViewModel @Inject constructor(
                 sheetSearchQuery = ""
             )
         }
-        // CHANGED: closing the sheet stops the search
+        // closing the sheet stops the search
         sheetQuery.value = null
         pageLimit.value = FOOD_PAGE_SIZE
     }

@@ -34,7 +34,7 @@ fun MyFoodListScreen(
     selectedFoodId: String? = null,
     onCreateFoodClick: () -> Unit,
     onFoodCardClick: (CustomFood) -> Unit,
-    onLogClick: (CustomFood) -> Unit, // CHANGED: log the food from the list
+    onLogClick: (CustomFood) -> Unit,
 ) {
 
     Column(
@@ -94,10 +94,10 @@ fun MyFoodListScreen(
                                 food.description.takeIf { it.isNotBlank() },
                                 food.servingSize.takeIf { it.isNotBlank() }?.let { "per $it" },
                             ).joinToString(" · ").ifEmpty { null },
-                            caloriesText = "${food.nutrition.calories.roundToInt()} kcal",
-                            proteinText = "${food.nutrition.protein.roundToInt()}g",
-                            carbsText = "${food.nutrition.carbs.roundToInt()}g",
-                            fatText = "${food.nutrition.fat.roundToInt()}g",
+                            caloriesText = "${food.nutrition.calories} kcal",
+                            proteinText = "${food.nutrition.protein}",
+                            carbsText = "${food.nutrition.carbs}",
+                            fatText = "${food.nutrition.fat}",
                             isSelected = food.id == selectedFoodId,
                             onClick = { onFoodCardClick(food) },
                             trailingContent = {

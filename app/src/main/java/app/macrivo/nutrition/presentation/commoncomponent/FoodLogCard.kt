@@ -176,7 +176,7 @@ fun MacroItem(
         )
 
         Text(
-            text = value,
+            text = value+"g",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = tint,

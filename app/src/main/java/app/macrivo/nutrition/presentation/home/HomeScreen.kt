@@ -78,7 +78,7 @@ fun HomeScreen(
             onLogFoodClick = onLogFoodClick,
             onFoodLogClick = viewModel::onFoodLogClick,
             onFoodLogDelete = viewModel::onDeleteFoodLogFromList,
-            onEditTarget = { editingTarget = it }, // CHANGED
+            onEditTarget = { editingTarget = it },
             onDateSelected = viewModel::onDateSelected,
             onPreviousWeek = viewModel::onPreviousWeek,
             onNextWeek = viewModel::onNextWeek,

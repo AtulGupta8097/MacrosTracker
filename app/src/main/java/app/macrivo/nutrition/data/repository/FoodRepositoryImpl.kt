@@ -204,7 +204,7 @@ class FoodRepositoryImpl @Inject constructor(
         runCatching {
             val lookupResponse = api.findFoodIdForBarcode(barcode)
 
-            Log.d("TAG", "getFoodDetailByBarcode: $lookupResponse")
+            // removed Log.d of the full barcode response (debug noise in release)
 
             if (!lookupResponse.isSuccessful) {
                 error("Barcode lookup failed: ${lookupResponse.code()}")

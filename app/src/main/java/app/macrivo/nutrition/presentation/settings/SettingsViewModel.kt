@@ -10,6 +10,9 @@ import app.macrivo.nutrition.domain.model.ThemeMode
 import app.macrivo.nutrition.domain.model.UserProfile
 import app.macrivo.nutrition.domain.session.SessionManager
 import app.macrivo.nutrition.domain.use_case.authentication.DeleteAccountUseCase
+import app.macrivo.nutrition.domain.use_case.authentication.DeleteReauth
+import app.macrivo.nutrition.domain.model.auth.AuthException
+import app.macrivo.nutrition.domain.model.auth.LinkedProviders
 import app.macrivo.nutrition.domain.use_case.authentication.SendPasswordResetEmailUseCase
 import app.macrivo.nutrition.domain.use_case.authentication.SignOutUseCase
 import app.macrivo.nutrition.domain.use_case.profile.ObserveUserProfileUseCase
@@ -42,6 +45,10 @@ class SettingsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state = _state.asStateFlow()
+
+    // CHANGED: true while account deletion runs (the screen shows a blocking progress dialog)
+    private val _isDeletingAccount = MutableStateFlow(false)
+    val isDeletingAccount = _isDeletingAccount.asStateFlow()
 
     private val _events = MutableSharedFlow<SettingsEvent>()
     val events = _events.asSharedFlow()
@@ -126,9 +133,17 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun onDeleteAccountConfirmed() {
+    // CHANGED: which sign-in method(s) the account has, so the screen can ask for the right proof
+    fun linkedProviders(): LinkedProviders = deleteAccountUseCase.linkedProviders()
+
+    // CHANGED: deletion now needs a fresh re-authentication (password or Google token)
+    fun onDeleteAccountConfirmed(reauth: DeleteReauth) {
+        if (_isDeletingAccount.value) return
+        _isDeletingAccount.value = true
+
         viewModelScope.launch {
-            deleteAccountUseCase().collect { result ->
+            deleteAccountUseCase(reauth).collect { result ->
+                _isDeletingAccount.value = false
                 result
                     .onSuccess {
                         _events.emit(SettingsEvent.AccountDeleted)
@@ -137,7 +152,14 @@ class SettingsViewModel @Inject constructor(
                         val message = if (error is FirebaseAuthRecentLoginRequiredException) {
                             "Please sign in again before deleting your account"
                         } else {
-                            "Couldn't delete account. Please try again."
+                            if (error is AuthException) {
+                                error.toUserMessage(
+                                    invalidCredentialsMessage = "Incorrect password. Please try again.",
+                                )
+                            } else {
+                                // Firestore / network failure while erasing the data
+                                "Couldn't delete your data. Check your connection and try again."
+                            }
                         }
                         _events.emit(SettingsEvent.Error(message))
                     }

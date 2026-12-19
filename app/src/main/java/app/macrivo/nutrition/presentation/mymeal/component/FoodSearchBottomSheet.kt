@@ -40,7 +40,7 @@ import app.macrivo.nutrition.domain.model.MacroSummary
 import app.macrivo.nutrition.presentation.ui.theme.ResponsiveAppTheme
 import app.macrivo.nutrition.presentation.ui.theme.spacing
 
-// CHANGED: start loading the next page when this many items are left
+// start loading the next page when this many items are left
 private const val LOAD_MORE_PREFETCH = 5
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +54,6 @@ fun FoodSearchBottomSheet(
     onQueryChange: (String) -> Unit,
     onFoodAdd: (FoodItem) -> Unit,
     onDismiss: () -> Unit,
-    // CHANGED: pagination
     isLoadingMore: Boolean = false,
     canLoadMore: Boolean = false,
     loadMoreError: String? = null,
@@ -180,7 +179,7 @@ fun FoodSearchBottomSheet(
                     )
                 }
 
-                // CHANGED: footer while the next page loads, or a retry row if it failed
+                // footer while the next page loads, or a retry row if it failed
                 if (isLoadingMore) {
                     item(key = "load_more_progress") {
                         Box(
@@ -219,7 +218,6 @@ fun FoodSearchBottomSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
 private fun PrevFoodSearchBottomSheet() {

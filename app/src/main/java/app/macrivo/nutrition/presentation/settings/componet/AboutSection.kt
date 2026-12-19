@@ -24,6 +24,7 @@ fun AboutSection(
     onRateAppClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onPrivacyOptionsClick: (() -> Unit)? = null, // CHANGED: ad-consent settings, shown only when required
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
 
@@ -37,6 +38,14 @@ fun AboutSection(
                 title = "Terms of Service",
                 onClick = onTermsClick,
             )
+            // CHANGED: UMP "Privacy options" entry (required for users in the EEA/UK)
+            if (onPrivacyOptionsClick != null) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                SettingsRow(
+                    title = "Ad privacy options",
+                    onClick = onPrivacyOptionsClick,
+                )
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             SettingsRow(
                 title = "Rate the App",

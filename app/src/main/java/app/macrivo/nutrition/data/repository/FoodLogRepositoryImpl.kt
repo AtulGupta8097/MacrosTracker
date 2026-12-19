@@ -169,43 +169,9 @@ class FoodLogRepositoryImpl @Inject constructor(
 
     override suspend fun fetchAndCacheAll() {
 
-        val userId = sessionManager.requireUserId()
-
-        Log.d(TAG, "Fetching food logs for user: $userId")
-
         val dateDocs = collection()
             .get()
             .await()
-
-        Log.d(
-            TAG,
-            "Date documents found: ${dateDocs.documents.size}"
-        )
-
-        for (dateDoc in dateDocs.documents) {
-
-            Log.d(
-                TAG,
-                "Date document: ${dateDoc.id}"
-            )
-
-            val logsSnapshot = dateDoc.reference
-                .collection("logs")
-                .get()
-                .await()
-
-            Log.d(
-                TAG,
-                "Logs found for ${dateDoc.id}: ${logsSnapshot.documents.size}"
-            )
-
-            for (logDoc in logsSnapshot.documents) {
-                Log.d(
-                    TAG,
-                    "Raw Firestore log ${logDoc.id}: ${logDoc.data}"
-                )
-            }
-        }
 
         val entities = dateDocs.documents.flatMap { dateDoc ->
 
@@ -234,19 +200,9 @@ class FoodLogRepositoryImpl @Inject constructor(
                 }
         }
 
-        Log.d(
-            TAG,
-            "Total entities converted: ${entities.size}"
-        )
-
         val unsyncedIds = foodLogDao.getUnsyncedIds().toSet()
 
         foodLogDao.insertAllFromRemote(entities.filter { it.id !in unsyncedIds })
-
-        Log.d(
-            TAG,
-            "Inserted entities into Room: ${entities.size}"
-        )
     }
 
     private fun collection() = firestore

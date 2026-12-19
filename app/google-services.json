@@ -15,11 +15,35 @@
       },
       "oauth_client": [
         {
+          "client_id": "976870746858-9lvdil8aoo6ge4enjgh5vacv47k66ros.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.macrivo.nutrition",
+            "certificate_hash": "39282c861ae0ca72258c0d4aabb4aca8b91b26f0"
+          }
+        },
+        {
           "client_id": "976870746858-b4vrnp58drghbiafu8mui7ab2a5ikie4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "app.macrivo.nutrition",
             "certificate_hash": "5512b9638e60ae4b9eaa8693ffde048921f2268b"
+          }
+        },
+        {
+          "client_id": "976870746858-g247u8rg801iqavho9ntjk60kp5mghig.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.macrivo.nutrition",
+            "certificate_hash": "a23ecc517a04a64559a151f5f6e414365e0a21e4"
+          }
+        },
+        {
+          "client_id": "976870746858-j1ga7k22qgo308mbtufp55ntupgptcb1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.macrivo.nutrition",
+            "certificate_hash": "2739cbe3da6ab0d000a4e7b81992d889237e745f"
           }
         },
         {

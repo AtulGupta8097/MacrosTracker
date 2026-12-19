@@ -1,6 +1,23 @@
 package app.macrivo.nutrition.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import app.macrivo.nutrition.core.ads.ConsentManager
+import app.macrivo.nutrition.core.ads.findActivity
+import app.macrivo.nutrition.domain.use_case.authentication.DeleteReauth
+import app.macrivo.nutrition.presentation.auth.GoogleTokenResult
+import app.macrivo.nutrition.presentation.auth.failureMessage
+import app.macrivo.nutrition.presentation.auth.rememberGoogleIdTokenProvider
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +62,7 @@ private enum class SettingsSheet {
 }
 
 private enum class ConfirmDialog {
-    DeleteAccount, SignOut
+    DeleteAccount, DeletePassword, SignOut // CHANGED: DeletePassword = ask for the password before deleting
 }
 
 
@@ -61,6 +78,10 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val isDeleting by viewModel.isDeletingAccount.collectAsState() // CHANGED
+    val scope = rememberCoroutineScope() // CHANGED
+    val googleTokenProvider = rememberGoogleIdTokenProvider() // CHANGED
+    val context = LocalContext.current // CHANGED
 
     var activeSheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
     var confirmDialog by remember { mutableStateOf<ConfirmDialog?>(null) }
@@ -157,6 +178,10 @@ fun SettingsScreen(
                         onPrivacyPolicyClick = onPrivacyPolicyClick,
                         onTermsClick = onTermsClick,
                         onRateAppClick = onRateAppClick,
+                        // CHANGED: only shown where consent rules require it (EEA/UK)
+                        onPrivacyOptionsClick = if (ConsentManager.isPrivacyOptionsRequired(context)) {
+                            { context.findActivity()?.let { ConsentManager.showPrivacyOptions(it) } }
+                        } else null,
                         onSignOutClick = { confirmDialog = ConfirmDialog.SignOut },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -239,17 +264,34 @@ fun SettingsScreen(
         ConfirmDialog.DeleteAccount -> AlertDialog(
             onDismissRequest = { confirmDialog = null },
             title = { Text("Delete your account?") },
+            // CHANGED: the old text only mentioned local data; cloud data is deleted too now
             text = {
                 Text(
-                    "This permanently deletes your account and all of your " +
-                            "locally stored data. This can't be undone."
+                    "This permanently deletes your account and all of your data, " +
+                            "including your food logs, weight history and saved foods " +
+                            "from this device and from our servers. This can't be undone."
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirmDialog = null
-                        viewModel.onDeleteAccountConfirmed()
+                        // CHANGED: ask for proof of identity first (Firebase needs a recent sign-in)
+                        val providers = viewModel.linkedProviders()
+                        if (providers.hasPassword) {
+                            confirmDialog = ConfirmDialog.DeletePassword
+                        } else {
+                            scope.launch {
+                                when (val result = googleTokenProvider.getIdToken()) {
+                                    is GoogleTokenResult.Success ->
+                                        viewModel.onDeleteAccountConfirmed(
+                                            DeleteReauth.Google(result.idToken)
+                                        )
+                                    else -> result.failureMessage()
+                                        ?.let { snackbarHostState.showSnackbar(it) }
+                                }
+                            }
+                        }
                     }
                 ) {
                     Text("Delete", color = MaterialTheme.colorScheme.error)
@@ -261,6 +303,44 @@ fun SettingsScreen(
                 }
             },
         )
+
+        // CHANGED: password prompt for the re-authentication
+        ConfirmDialog.DeletePassword -> {
+            var password by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { confirmDialog = null },
+                title = { Text("Confirm your password") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+                        Text("Enter your password to permanently delete your account.")
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            singleLine = true,
+                            label = { Text("Password") },
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = password.isNotEmpty(),
+                        onClick = {
+                            confirmDialog = null
+                            viewModel.onDeleteAccountConfirmed(DeleteReauth.Password(password))
+                        }
+                    ) {
+                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDialog = null }) {
+                        Text("Cancel")
+                    }
+                },
+            )
+        }
 
         ConfirmDialog.SignOut -> AlertDialog(
             onDismissRequest = { confirmDialog = null },
@@ -283,5 +363,23 @@ fun SettingsScreen(
         )
 
         null -> Unit
+    }
+
+    // CHANGED: blocks the screen while the account is being deleted (can take a few seconds)
+    if (isDeleting) {
+        AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {},
+            title = { Text("Deleting your account") },
+            text = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    Text("Please keep the app open.")
+                }
+            },
+        )
     }
 }

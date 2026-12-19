@@ -24,7 +24,6 @@ data class MyMealUIState(
     val sheetFoods: List<FoodItem> = emptyList(),
     val isFoodListLoading: Boolean= false,
     val sheetErrorMessage: String? = null,
-    // CHANGED: pagination of the food list in the Add Food sheet
     val isFoodListLoadingMore: Boolean = false,
     val canLoadMoreFoods: Boolean = false,
     val sheetLoadMoreError: String? = null,

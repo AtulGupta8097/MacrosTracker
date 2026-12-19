@@ -26,6 +26,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import app.macrivo.nutrition.core.ads.AdConfig
+import app.macrivo.nutrition.core.ads.ConsentManager
 import kotlin.math.abs
 
 private const val TAG = "BannerAd"
@@ -47,6 +48,8 @@ class BannerAdController(private val context: Context) {
     @MainThread
     fun obtain(placement: String, widthDp: Int): AdView? {
         if (destroyed || widthDp <= 0) return null
+        // CHANGED: never request ads before the user's ad consent allows it
+        if (!ConsentManager.canRequestAds(context)) return null
 
         val existing = entries[placement]
         if (existing != null) {

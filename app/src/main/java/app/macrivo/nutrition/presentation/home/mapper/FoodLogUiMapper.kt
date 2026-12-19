@@ -18,9 +18,9 @@ fun FoodLog.toUiModel(): FoodLogUiModel =
         name = foodName,
         timeText = DateUtils.formatTimeOfDay(createdAt),
         caloriesText = "${nutrition.calories.toInt()} kcal",
-        proteinText = "${formatMacroValue(nutrition.protein)}g",
-        carbsText = "${formatMacroValue(nutrition.carbs)}g",
-        fatText = "${formatMacroValue(nutrition.fat)}g",
+        proteinText = formatMacroValue(nutrition.protein),
+        carbsText = formatMacroValue(nutrition.carbs),
+        fatText = formatMacroValue(nutrition.fat),
         canDelete = isEditable,
     )
 

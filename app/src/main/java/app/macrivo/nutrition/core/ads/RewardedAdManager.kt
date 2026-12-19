@@ -47,6 +47,11 @@ class RewardedAdManager @Inject constructor(
     private var loadedAtMs = 0L
 
     fun load() {
+        // never request ads before the user's ad consent allows it
+        if (!ConsentManager.canRequestAds(context)) {
+            _state.value = RewardedAdState.Failed("Ads aren't available right now. Please try again later.")
+            return
+        }
         when (_state.value) {
             RewardedAdState.Loading, RewardedAdState.Showing -> return
             RewardedAdState.Ready -> if (!isExpired()) return else discardAd()

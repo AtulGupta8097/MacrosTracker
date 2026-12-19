@@ -1,8 +1,8 @@
 import java.util.Properties
 
-val releaseAdMobAppId = "ca-app-pub-7184499549176765~8974306533"
-val releaseBannerAdUnitId = "ca-app-pub-7184499549176765/5638173084"
-val releaseRewardedAdUnitId = "ca-app-pub-7184499549176765/3605259895"
+val releaseAdMobAppId = "ca-app-pub-7184499549176765~3238568976"
+val releaseBannerAdUnitId = "ca-app-pub-7184499549176765/8348757019"
+val releaseRewardedAdUnitId = "ca-app-pub-7184499549176765/7446738885"
 
 plugins {
     alias(libs.plugins.android.application)
@@ -95,6 +95,12 @@ dependencies {
     implementation(libs.androidx.material3.adaptive)
     implementation(libs.androidx.material3.adaptive.layout)
     implementation(libs.androidx.material3.adaptive.navigation)
+    implementation(libs.user.messaging.platform)
+    // Firebase BoM
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
+
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -157,5 +163,7 @@ dependencies {
 
     //Splash API
     implementation(libs.androidx.core.splashscreen)
+
+    implementation(libs.billing.client)
 
 }

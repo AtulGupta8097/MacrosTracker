@@ -61,6 +61,15 @@ class AppPrefManager @Inject constructor(
         }
     }
 
+    // wipes everything tied to the user (keeps the theme, which is a device preference)
+    suspend fun clearUserState() {
+        context.dataStore.edit { preferences ->
+            preferences[IS_LOGGED_IN] = false
+            preferences[IS_USER_SETUP] = false
+            preferences.remove(LAST_USER_ID)
+        }
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
             preferences[THEME_MODE] = mode.name

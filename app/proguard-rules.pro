@@ -60,6 +60,8 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 
+
+
 # =====================================================================================================
 # 2. FIRESTORE  (toObject(Dto::class.java) and .set(dto))
 # =====================================================================================================
@@ -73,6 +75,13 @@
     <fields>;
     <methods>;
 }
+
+-assumenosideeffects class android.util.Log {
+        public static int v(...);
+        public static int d(...);
+        public static int i(...);
+        }
+
 -keepclassmembers class app.macrivo.nutrition.domain.model.NutritionTargets  { <init>(...); <fields>; <methods>; }
 -keepclassmembers class app.macrivo.nutrition.domain.model.NutritionProgress { <init>(...); <fields>; <methods>; }
 -keepclassmembers class app.macrivo.nutrition.domain.model.NutritionInfo     { <init>(...); <fields>; <methods>; }
